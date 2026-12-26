@@ -1,28 +1,28 @@
-const express = require("express");
+﻿const express = require("express");
 const router = express.Router();
 const Celebrity = require("../models/Celebrity");
 
-const FRONTEND_URL = (process.env.FRONTEND_URL || "https://your-site.vercel.app").replace(/\/$/, "");
+const FRONTEND_URL = (process.env.FRONTEND_URL || "https://profile-finder-lake.vercel.app").replace(/\/$/, "");
+const BACKEND_URL = (process.env.BACKEND_URL || "https://backend-axxn.onrender.com").replace(/\/$/, "");
 
 router.get("/robots.txt", (req, res) => {
   res.type("text/plain");
   res.send(
-    `User-agent: *\nAllow: /\n\nSitemap: ${FRONTEND_URL}/sitemap.xml`
+    `User-agent: *\nAllow: /\n\nSitemap: ${BACKEND_URL}/sitemap.xml`
   );
 });
 
 router.get("/sitemap.xml", async (req, res) => {
   try {
-    const celebrities = await Celebrity.find({}, "slug updatedAt").lean();
+    const celebrities = await Celebrity.find({}, "name slug updatedAt").lean();
 
     const staticPages = [
       { url: "/", priority: "1.0", changefreq: "daily" },
-      { url: "/trending", priority: "0.8", changefreq: "daily" },
     ];
 
     const celebrityPages = celebrities.map((c) => ({
-      url: `/celebrity/${c.slug}`,
-      priority: "0.7",
+      url: `/?q=${encodeURIComponent(c.name)}`,
+      priority: "0.8",
       changefreq: "weekly",
       lastmod: c.updatedAt ? new Date(c.updatedAt).toISOString().split("T")[0] : undefined,
     }));
@@ -33,7 +33,7 @@ router.get("/sitemap.xml", async (req, res) => {
       .map(({ url, priority, changefreq, lastmod }) => {
         const lastmodTag = lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : "";
         return `  <url>
-    <loc>${FRONTEND_URL}${url}</loc>${lastmodTag}
+    <loc>${FRONTEND_URL}${url.replace(/&/g, "&amp;")}</loc>${lastmodTag}
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>
   </url>`;
