@@ -1,9 +1,9 @@
 ﻿const { GoogleGenerativeAI } = require("@google/generative-ai");
 
 const OPENROUTER_FREE_MODELS = [
+  "nvidia/nemotron-3.5-lightning:free",
   "google/gemma-4-26b-a4b-it:free",
   "google/gemma-4-31b-it:free",
-  "nvidia/nemotron-3.5-lightning:free",
 ];
 
 const extractJson = (rawText) => {
@@ -164,7 +164,8 @@ const fetchCelebrityProfiles = async (celebrityName) => {
       parsed = await callGeminiFallback(prompt, Boolean(searchContext));
     }
 
-    if (!parsed || !parsed.found) return null;
+    if (!parsed) return null;
+    if (!parsed.found) { console.log("ℹ️ Model returned found:false for:", celebrityName); return null; }
     return parsed;
   } catch (err) {
     console.error("fetchCelebrityProfiles error:", err.message);
